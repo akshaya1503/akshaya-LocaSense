@@ -1,0 +1,228 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocaSense – Mutual Location Assistance</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=20261220-1" />
+</head>
+<body>
+  <section class="auth-screen" id="authScreen" aria-label="LocaSense login">
+    <div class="auth-glow"></div>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12A7 7 0 1 0 5 10c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+ </div>
+        <div><strong>LocaSense</strong><span>Mutual location assistance</span></div>
+      </div>
+      <div class="auth-heading">
+        <span class="eyebrow">Secure workspace</span>
+        <h2 id="authTitle">Welcome back</h2>
+        <p id="authSubtitle">Sign in to join live assistance sessions.</p>
+      </div>
+      <form id="authForm" class="auth-form">
+        <div class="input-group auth-name-field hidden" id="authNameField">
+          <label for="authName">Display name</label>
+          <input id="authName" type="text" maxlength="40" autocomplete="name" placeholder="Your name" />
+        </div>
+        <div class="input-group">
+          <label for="authUsername">Username</label>
+          <input id="authUsername" type="text" minlength="3" maxlength="64" autocomplete="username" placeholder="Enter username" required />
+        </div>
+        <div class="input-group">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" minlength="6" maxlength="128" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <button id="authSubmit" class="btn btn-primary auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-feedback hidden" id="authFeedback" role="alert" aria-live="polite"></p>
+      <a id="authModeToggle" class="auth-mode-toggle" href="/register">New to LocaSense? Create an account</a>
+    </div>
+  </section>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12A7 7 0 1 0 5 10c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      </div>
+      <div><strong>LocaSense</strong><span>Privacy-first assistance</span></div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Dashboard navigation">
+      <button class="nav-item active" type="button" data-target="dashboard"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
+      <button class="nav-item" type="button" data-target="location"><span class="nav-icon">⌖</span><span>Location sharing</span></button>
+      <button class="nav-item" type="button" data-target="peersPanel"><span class="nav-icon">◎</span><span>Connected users</span></button>
+      <button class="nav-item" type="button" data-target="activity"><span class="nav-icon">◷</span><span>Activity</span></button>
+      <button class="nav-item" type="button" data-target="chat"><span class="nav-icon">◌</span><span>Session chat</span></button>
+      <button class="nav-item" type="button" data-target="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="profile-chip" id="profileChip"><span id="profileAvatar">U</span><div><strong id="profileName">Guest</strong><small id="profileUsername">Not signed in</small></div><button id="logoutButton" type="button" title="Sign out">↗</button></div>
+      <div class="privacy-badge"><span class="privacy-dot"></span><div><strong>Privacy active</strong><small>Opt-in sharing</small></div></div>
+    </div>
+  </aside>
+
+  <section class="app-shell">
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open navigation">☰</button>
+      <div class="welcome">
+        <span class="eyebrow">Live workspace</span>
+        <h1>Location dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="connection-status">
+          <span id="statusIndicator" class="status-dot disconnected"></span>
+          <span id="statusText">Disconnected</span>
+        </div>
+        <button id="btnSOS" class="btn btn-danger sos-button" type="button" disabled>
+          <span aria-hidden="true">!</span> Emergency SOS
+        </button>
+      </div>
+    </header>
+
+    <main class="dashboard" id="dashboard">
+      <section class="stats-grid" aria-label="Session overview">
+        <article class="stat-card">
+          <div class="stat-icon violet">⌖</div>
+          <div><span>Active sharing</span><strong id="sharingStatus">Offline</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon cyan">◎</div>
+          <div><span>Connected users</span><strong><span id="peerCount">0</span> partners</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon emerald">◉</div>
+          <div><span>Location status</span><strong id="locationStatus">Acquiring</strong></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon rose">⚑</div>
+          <div><span>Emergency status</span><strong id="emergencyStatus">Clear</strong></div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="panel map-panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">Real-time position</span><h2>Live map</h2></div>
+            <div class="session-chip"><span></span><span id="sessionChip">No active session</span></div>
+          </div>
+          <div class="map-wrap">
+            <div id="map" aria-label="Interactive location map"></div>
+            <aside class="overlay-card telemetry-card" id="location">
+              <div class="telemetry-heading"><h3>My location</h3><span id="locationPulse" class="live-pulse">Live</span></div>
+              <div class="telemetry-grid">
+                <div><span>Latitude</span><strong id="telemetryLat">--</strong></div>
+                <div><span>Longitude</span><strong id="telemetryLng">--</strong></div>
+                <div><span>Accuracy</span><strong id="telemetryAcc">--</strong></div>
+                <div><span>Speed</span><strong id="telemetrySpeed">--</strong></div>
+              </div>
+              <div class="simulation-toggle">
+                <label><input type="checkbox" id="chkSimulate" /><span>Simulate movement</span></label>
+              </div>
+            </aside>
+          </div>
+        </article>
+
+        <aside class="panel control-panel" id="settings">
+          <div class="panel-heading"><div><span class="eyebrow">Session controls</span><h2>Share location</h2></div></div>
+          <div class="session-controls">
+            <div class="input-group">
+              <label for="userName">Display name</label>
+              <input type="text" id="userName" placeholder="Your name" value="User-1" maxlength="40" autocomplete="name" />
+            </div>
+            <div class="input-group">
+              <label for="sessionId">Session code</label>
+              <div class="session-input-wrapper">
+                <input type="text" id="sessionId" placeholder="e.g. safe-assist" value="safe-assist" maxlength="64" autocomplete="off" />
+                <button id="btnRandomSession" type="button" title="Generate random session" aria-label="Generate random session">↻</button>
+              </div>
+            </div>
+            <div class="control-actions">
+              <button id="btnConnect" class="btn btn-primary" type="button">Join session</button>
+              <button id="btnDisconnect" class="btn btn-secondary hidden" type="button">Leave session</button>
+              <button id="btnToggleShare" class="btn btn-success" type="button" disabled>
+                <span aria-hidden="true">●</span><span>Start sharing</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="peers-panel overlay-card" id="peersPanel">
+            <div class="panel-header">
+              <h3>Connected users</h3>
+              <button id="btnTogglePeers" class="btn-icon" type="button" aria-label="Collapse connected users">⌃</button>
+            </div>
+            <div id="peerList" class="peer-list">
+              <div class="empty-state">Join a session to see connected partners.</div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="bottom-grid" id="activity">
+        <article class="panel activity-panel">
+          <div class="panel-heading"><div><span class="eyebrow">Updates</span><h2>Recent activity</h2></div></div>
+          <div class="activity-list" id="activityList">
+            <div class="activity-item"><span class="activity-icon violet">⌖</span><div><strong>Workspace ready</strong><small>Waiting for a location session</small></div><time>Now</time></div>
+          </div>
+        </article>
+        <article class="panel emergency-panel">
+          <div class="panel-heading"><div><span class="eyebrow">Emergency response</span><h2>SOS status</h2></div></div>
+          <div class="emergency-content">
+            <span class="emergency-ring"><span>!</span></span>
+            <div><strong>No emergency active</strong><p>Alerts will appear here and notify partners in your session.</p></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel chat-panel" id="chat">
+        <div class="panel-heading">
+          <div><span class="eyebrow">Session conversation</span><h2>Partner chat</h2></div>
+          <span class="chat-status" id="chatStatus">Join a session to chat</span>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="empty-state">Messages will appear here after you join a session.</div>
+        </div>
+        <form class="chat-composer" id="chatForm">
+          <input id="chatInput" type="text" maxlength="1000" placeholder="Message your session partners..." autocomplete="off" disabled />
+          <button id="chatSend" class="btn btn-primary" type="submit" disabled>Send</button>
+        </form>
+      </section>
+    </main>
+  </section>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div id="sosBanner" class="sos-banner hidden" role="alert">
+    <div class="sos-content">
+      <span class="sos-icon">!</span>
+      <div class="sos-text"><strong id="sosSender">EMERGENCY SOS</strong><p id="sosMessage">Assistance requested at their current location!</p></div>
+      <button id="btnDismissSOS" class="btn btn-light" type="button">Acknowledge</button>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Application Logic -->
+  <script src="app.js?v=20261220-5"></script>
+</body>
+</html>
